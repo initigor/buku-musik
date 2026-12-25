@@ -27,6 +27,7 @@ dengan Apple Pencil, bank lagu berfolder, dan setlist dengan mode tampil. Dipaka
 - Jangan menambah sumber luar yang tidak bisa di-cache; mode offline harus tetap jalan. Font Google disimpan oleh `sw.js` saat pertama dibuka, dan ada font sistem sebagai cadangan.
 - Setiap mengubah `index.html`, `styles.css`, atau `app.js`, naikkan `V` di `sw.js`.
 - Mengubah bentuk data harus lewat migrasi di bagian boot `app.js` supaya catatan lama aman.
+- Zoom tak sengaja dicegah di seluruh aplikasi: `touch-action:pan-x pan-y` di `body`, `maximum-scale=1,user-scalable=no` di viewport, dan `lockZoom()` (gesturestart/gesturechange, sentuhan >1 jari). Jangan kembalikan ke `manipulation`.
 - Target sentuh minimal 44px. Uji potret dan lanskap iPad.
 
 ## Cara uji

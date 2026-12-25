@@ -1017,9 +1017,15 @@ function seedData(){
 }
 
 /* ================= mulai ================= */
+/* Cegah zoom tak sengaja (cubit dan ketuk dua kali) di seluruh aplikasi; layar iPad Safari mengabaikan user-scalable=no */
+function lockZoom(){
+  for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault());
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+  document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault();});
+}
 (async function boot(){
   applyTheme();
-  initBank();initSets();initPerf();
+  lockZoom();initBank();initSets();initPerf();
   $$('.rbtn[data-nav]').forEach(b=>b.onclick=()=>{
     if(b.dataset.nav==='bank'){show('scr-bank');renderBank();}
     else{ui.slId=null;show('scr-sets');renderSets();}
