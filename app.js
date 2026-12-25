@@ -865,7 +865,7 @@ function perfClamp(){
 }
 function perfDraw(){
   const st=$('#pStage'),book=$('#pBook'),c=$('#pCanvas'),c2=$('#pCanvas2');
-  const w=st.clientWidth-16,h=st.clientHeight-16;
+  const pad=perfLand()?8:16,w=st.clientWidth-pad,h=st.clientHeight-pad;
   if(w<50||h<50||!perf.items.length)return;
   const sg=perf.items[perf.i],d=dimOf(sg),two=perfTwo(sg);
   const pgs=two?[perf.pg,perf.pg+1]:[perf.pg];
@@ -932,7 +932,7 @@ function exitPerf(){releaseAwake();show('scr-sets');renderSets();}
 function initPerf(){
   $('#pPrev').onclick=()=>perfStep(-1);
   $('#pNext').onclick=()=>perfStep(1);
-  $('#pExit').onclick=exitPerf;
+  $('#pExit').onclick=exitPerf;$('#pExit2').onclick=exitPerf;
   $('#pList').onclick=()=>{$('#pDrawer').hidden=!$('#pDrawer').hidden;};
   $('#pSpread').onclick=()=>{prefs.spread=prefs.spread===false;savePrefs();perfRender();};
   $('#pDrawerList').addEventListener('click',e=>{
