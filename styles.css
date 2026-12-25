@@ -97,6 +97,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pstage{flex:1;min-height:0;display:grid;place-items:center;background:var(--panel2);border-radius:16px;touch-action:none;overflow:hidden}
 .pstage.tall{place-items:start center;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 .pstage canvas{display:block;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pbook{display:flex;align-items:center;justify-content:center;gap:0;flex:none}
+.pstage.tall .pbook{align-items:flex-start}
+.pbook{position:relative}
+.pbook.two #pCanvas{border-radius:6px 0 0 6px}
+.pbook.two #pCanvas2{border-radius:0 6px 6px 0}
+.pbook.two::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:28px;margin-left:-14px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.16) 50%,transparent)}
+@media (orientation:portrait){#pSpread{display:none}}
 .pbar{display:flex;gap:12px;height:92px;flex:none}
 .pbtn{flex:1;min-width:0;border-radius:18px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px;font:800 28px/1 var(--f-display);text-transform:uppercase;text-align:left}
 .pbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

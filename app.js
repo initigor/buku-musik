@@ -855,22 +855,37 @@ function startPerf(slId,idx){
   $('#pDrawer').hidden=true;
   show('scr-perf');perfRender();keepAwake();
 }
+/* Dua halaman seperti buku: hanya saat layar mendatar, lagu punya >1 halaman, dan pilihan "2 hal" menyala.
+   perf.pg = halaman kiri; geser maju satu halaman (1-2, 2-3, 3-4), lagu berikut setelah pasangan terakhir. */
+const perfLand=()=>window.innerWidth>window.innerHeight;
+const perfTwo=s=>!!s&&prefs.spread!==false&&perfLand()&&s.pages.length>1;
+function perfClamp(){
+  const s=perf.items[perf.i];if(!s)return;
+  perf.pg=Math.max(0,Math.min(perf.pg,perfTwo(s)?s.pages.length-2:s.pages.length-1));
+}
 function perfDraw(){
-  const st=$('#pStage'),w=st.clientWidth-16,h=st.clientHeight-16;
+  const st=$('#pStage'),book=$('#pBook'),c=$('#pCanvas'),c2=$('#pCanvas2');
+  const w=st.clientWidth-16,h=st.clientHeight-16;
   if(w<50||h<50||!perf.items.length)return;
-  const sg=perf.items[perf.i],d=dimOf(sg),H=pageH(sg,sg.pages[perf.pg]);
-  const tall=H>d.h+1;
+  const sg=perf.items[perf.i],d=dimOf(sg),two=perfTwo(sg);
+  const pgs=two?[perf.pg,perf.pg+1]:[perf.pg];
+  const Hs=pgs.map(p=>pageH(sg,sg.pages[p])),Hm=Math.max(...Hs);
+  const tall=Hm>d.h+1;
   st.classList.toggle('tall',tall);
-  const sc=tall?w/d.w:Math.min(w/d.w,h/d.h);
-  const k=Math.min(sc*Math.min(window.devicePixelRatio||1,2),Math.sqrt(10e6/(d.w*H)));
-  const c=$('#pCanvas'),cw=Math.round(d.w*k),ch=Math.round(H*k);
-  if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}
-  c.style.width=(d.w*sc)+'px';c.style.height=(H*sc)+'px';
-  readColors();renderPage(c.getContext('2d'),sg,perf.pg,k);
+  book.classList.toggle('two',two);c2.hidden=!two;
+  const n=pgs.length,sc=tall?w/(d.w*n):Math.min(w/(d.w*n),h/d.h);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  [c,c2].slice(0,n).forEach((cv,j)=>{
+    const H=Hs[j],k=Math.min(sc*dpr,Math.sqrt(10e6/(d.w*H)));
+    const cw=Math.round(d.w*k),ch=Math.round(H*k);
+    if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
+    cv.style.width=(d.w*sc)+'px';cv.style.height=(H*sc)+'px';
+    readColors();renderPage(cv.getContext('2d'),sg,pgs[j],k);
+  });
 }
 function nextInfo(){
-  const s=perf.items[perf.i];
-  if(perf.pg<s.pages.length-1)return {t:'Hal. '+(perf.pg+2),s:'halaman berikut'};
+  const s=perf.items[perf.i],two=perfTwo(s);
+  if(perf.pg<s.pages.length-(two?2:1))return {t:'Hal. '+(perf.pg+(two?3:2)),s:'halaman berikut'};
   if(perf.i<perf.items.length-1)return {t:trk(perf.items[perf.i+1]),s:'lagu berikut'};
   return null;
 }
@@ -880,12 +895,14 @@ function prevInfo(){
   return null;
 }
 function perfRender(){
-  const s=perf.items[perf.i],n=perf.items.length;
+  perfClamp();
+  const s=perf.items[perf.i],n=perf.items.length,two=perfTwo(s);
   $('#pCount').textContent=`${perf.i+1}/${n}`;
   $('#pTitle').textContent=trk(s);
   $('#pBpm').textContent=s.bpm?s.bpm+' BPM':'– BPM';
   $('#pMeter').textContent=s.meter||'4/4';
-  const pg=$('#pPg');pg.hidden=s.pages.length<2;pg.textContent=`Hal ${perf.pg+1}/${s.pages.length}`;
+  const pg=$('#pPg');pg.hidden=s.pages.length<2;pg.textContent=`Hal ${perf.pg+1}${two?'–'+(perf.pg+2):''}/${s.pages.length}`;
+  const sp=$('#pSpread');sp.textContent=prefs.spread!==false?'2 halaman':'1 halaman';sp.setAttribute('aria-pressed',prefs.spread!==false);
   const nx=nextInfo(),pv=prevInfo();
   const pb=$('#pPrev'),nb=$('#pNext');
   pb.disabled=!pv;nb.disabled=!nx;
@@ -899,7 +916,7 @@ function perfList(){
 function perfStep(d){
   const s=perf.items[perf.i];
   if(d>0){
-    if(perf.pg<s.pages.length-1)perf.pg++;
+    if(perf.pg<s.pages.length-(perfTwo(s)?2:1))perf.pg++;
     else if(perf.i<perf.items.length-1){perf.i++;perf.pg=0;}
     else{toast('Ini lagu terakhir');return;}
   }else{
@@ -917,6 +934,7 @@ function initPerf(){
   $('#pNext').onclick=()=>perfStep(1);
   $('#pExit').onclick=exitPerf;
   $('#pList').onclick=()=>{$('#pDrawer').hidden=!$('#pDrawer').hidden;};
+  $('#pSpread').onclick=()=>{prefs.spread=prefs.spread===false;savePrefs();perfRender();};
   $('#pDrawerList').addEventListener('click',e=>{
     const b=e.target.closest('[data-pi]');if(!b)return;
     perf.i=+b.dataset.pi;perf.pg=0;$('#pDrawer').hidden=true;perfRender();
@@ -928,7 +946,12 @@ function initPerf(){
     const dx=e.clientX-perf.sx,dy=e.clientY-perf.sy,dt=Date.now()-perf.st;perf.st=0;
     if(Math.abs(dx)>90&&Math.abs(dy)<70&&dt<700)perfStep(dx<0?1:-1);
   });
-  new ResizeObserver(()=>{if(!$('#scr-perf').hidden)perfDraw();}).observe(st);
+  let lastTwo=null;
+  new ResizeObserver(()=>{
+    if($('#scr-perf').hidden||!perf.items.length)return;
+    const two=perfTwo(perf.items[perf.i]);
+    if(lastTwo!==null&&two!==lastTwo){lastTwo=two;perfRender();}else{lastTwo=two;perfDraw();}
+  }).observe(st);
   document.addEventListener('keydown',e=>{
     if($('#scr-perf').hidden||!$('#modal').hidden)return;
     const k=e.key;
