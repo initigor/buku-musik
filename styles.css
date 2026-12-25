@@ -104,16 +104,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pbook.two #pCanvas2{border-radius:0 6px 6px 0}
 .pbook.two::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:28px;margin-left:-14px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.16) 50%,transparent)}
 #scr-perf .pexit,#scr-perf .pspread{display:none}
-/* Mendatar: hanya halaman + bar navigasi (keluar, 1/2 halaman, sebelum, berikut) */
+/* Mendatar: layar penuh untuk halaman. Ketuk sisi kiri = sebelum, sisanya = berikut (lihat initPerf);
+   yang tersisa hanya dua tombol kaca kecil di pojok atas: keluar dan 1/2 halaman. */
 @media (orientation:landscape){
-  #scr-perf{gap:8px}
-  #scr-perf .ptop{display:none}
-  #scr-perf .pbar{height:60px;gap:8px}
-  #scr-perf .pbtn{font-size:20px;padding:0 14px}
-  #scr-perf .pbtn .ic{width:26px;height:26px}
-  #scr-perf .pexit{display:flex;flex:none;width:64px;padding:0}
-  #scr-perf .pspread{display:flex;flex:none;font-size:14px;padding:0 16px;white-space:nowrap}
-  body[data-mode="full"]:has(#scr-perf:not([hidden])){padding-block:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  #scr-perf .ptop,#scr-perf #pPrev,#scr-perf #pNext{display:none}
+  #scr-perf .pbar{position:absolute;inset:0;height:auto;pointer-events:none;z-index:4}
+  #scr-perf .pbtn{pointer-events:auto;position:absolute;top:6px;height:44px;flex:none;padding:0;border-radius:22px;opacity:.6;
+    background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line)}
+  #scr-perf .pbtn:active{opacity:1}
+  #scr-perf .pexit{display:flex;left:6px;width:44px}
+  #scr-perf .pspread{display:flex;right:6px;padding:0 14px;font:700 13px/1 var(--f-mono);text-transform:none;white-space:nowrap}
+  #scr-perf .pstage{border-radius:0}
+  body[data-mode="full"]:has(#scr-perf:not([hidden])){padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 }
 .pbar{display:flex;gap:12px;height:92px;flex:none}
 .pbtn{flex:1;min-width:0;border-radius:18px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px;font:800 28px/1 var(--f-display);text-transform:uppercase;text-align:left}

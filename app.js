@@ -865,7 +865,7 @@ function perfClamp(){
 }
 function perfDraw(){
   const st=$('#pStage'),book=$('#pBook'),c=$('#pCanvas'),c2=$('#pCanvas2');
-  const pad=perfLand()?8:16,w=st.clientWidth-pad,h=st.clientHeight-pad;
+  const pad=perfLand()?4:16,w=st.clientWidth-pad,h=st.clientHeight-pad;
   if(w<50||h<50||!perf.items.length)return;
   const sg=perf.items[perf.i],d=dimOf(sg),two=perfTwo(sg);
   const pgs=two?[perf.pg,perf.pg+1]:[perf.pg];
@@ -946,6 +946,16 @@ function initPerf(){
     const dx=e.clientX-perf.sx,dy=e.clientY-perf.sy,dt=Date.now()-perf.st;perf.st=0;
     if(Math.abs(dx)>90&&Math.abs(dy)<70&&dt<700)perfStep(dx<0?1:-1);
   });
+  /* Mendatar: ketuk 30% kiri = sebelum, sisanya = berikut (bukan seret/gulir) */
+  let tp=null;
+  st.addEventListener('pointerdown',e=>{tp=perfLand()?{x:e.clientX,y:e.clientY,t:Date.now()}:null;});
+  st.addEventListener('pointerup',e=>{
+    if(!tp)return;const q=tp;tp=null;
+    if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>12||Date.now()-q.t>500)return;
+    const r=st.getBoundingClientRect();
+    perfStep(e.clientX-r.left<r.width*.3?-1:1);
+  });
+  st.addEventListener('pointercancel',()=>{tp=null;});
   let lastTwo=null;
   new ResizeObserver(()=>{
     if($('#scr-perf').hidden||!perf.items.length)return;
